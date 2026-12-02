@@ -9,6 +9,14 @@ change what you can see or do, it isn't in this file.
 
 ---
 
+## 2 December 2026
+
+- **New sample plans.** The ten plans on the home page and the showcase are new, each answering a
+  short brief: a family house, a two-storey townhouse, a courtyard flat, an L-shaped bungalow with a
+  bay and a round snug, a studio loft, a garden office, a compact bedsit, a corner cafe, a gallery
+  wing with curved walls and an accessible clinic. They are sample plans written by hand and run
+  through the same checks as every design, each with a new 3D preview.
+
 ## 24 November 2026
 
 - **One free design per person.** Your first account's free design is now given once per person and

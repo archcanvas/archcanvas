@@ -72,8 +72,8 @@ for plans it can show.
 that draws every ArchCanvas plan. The AI writes `.arch` source; the compiler turns it into the
 drawing. You care for two practical reasons: the geometry is consistent because a compiler produced
 it rather than a picture generator, and you can take the source with you — it isn't a format only we
-can read. Every example in [`examples/`](../examples/) is a real one, and you can recompile it
-yourself:
+can read. Every example in [`examples/`](../examples/) is real ArchLang source, and you can recompile
+it yourself:
 
 ```bash
 npx @chanmeng666/archlang compile examples/garden-office/plan.arch -o plan.svg

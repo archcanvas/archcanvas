@@ -1,63 +1,177 @@
+# A forty-cover cafe on a corner plot. The plot line cuts the street corner
+# off, and the plan turns that cut into the front door: one pair of doors faces
+# both streets, and the serving counter, with its till and cake display, is
+# in view from the threshold.
 plan "Corner Cafe" {
   units mm
   grid 50
   paper A3 landscape
+  scale 1:100
   north up
-  dims auto all
   schedule rooms
 
-  # The site cuts the corner, so the front of house is not a rectangle: the
-  # dining room is authored as a polygon and its area is the exact shoelace
-  # figure, not a bounding box.
+  # Streets on the south and west, a service lane on the east.
+  site { street south }
+
+  let W   = 13500   # street frontage, south
+  let D   = 10000   # depth, west
+  let CUT = 3000    # the cut corner, each way
+  let BOH = 9000    # front of house | back of house
+  let KD  = 5000    # kitchen depth
+  let LOB = 7000    # store and staff | lobby and WC
+  let CH  = CUT * 1.41421356   # length of the cut
+
   wall id=shell exterior thickness 250 {
-    (0,0) (11000,0) (11000,9000) (3000,9000) (0,6000) close
+    (0,0) (W,0) (W,D) (CUT,D) (0,D - CUT) close
   }
-  wall id=w_spine partition thickness 200 { (7000,0) (7000,9000) }
-  wall id=w_k     partition thickness 100 { (7000,4000) (11000,4000) }
-  wall id=w_s     partition thickness 100 { (7000,6000) (11000,6000) }
-  wall id=w_wc    partition thickness 100 { (9000,6000) (9000,9000) }
+  wall id=w_boh partition thickness 150 { (BOH,0) (BOH,D) }
+  wall id=w_k   partition thickness 100 { (BOH,KD) (W,KD) }
+  wall id=w_lob partition thickness 100 { (BOH,LOB) (W,LOB) }
+  wall id=w_st  partition thickness 100 { (10800,KD) (10800,D) }
 
-  room id=r_cafe polygon (0,0) (7000,0) (7000,9000) (3000,9000) (0,6000)
-    label "Cafe" at (3000,3600) uses dining
-  room id=r_kitchen at (7000,0)    size 4000x4000 label "Kitchen" uses kitchen
-  room id=r_store   at (7000,4000) size 4000x2000 label "Store"   uses storage
-  room id=r_wc      at (7000,6000) size 2000x3000 label "WC"      uses wc
-  room id=r_staff   at (9000,6000) size 2000x3000 label "Staff"   uses utility
+  zone front "Front of house" {
+    room id=r_cafe polygon (0,0) (BOH,0) (BOH,D) (CUT,D) (0,D - CUT)
+      label "Cafe" at (5750,3350) uses dining
+    room id=r_lobby at (BOH,LOB)   size 1800x3000 label "Lobby" at (9900,7900) uses circulation
+    room id=r_wc    at (10800,LOB) size 2700x3000 label "WC"    uses wc
+  }
+  zone back "Back of house" {
+    room id=r_kitchen at (BOH,0)    size 4500x5000 label "Kitchen" uses kitchen
+    room id=r_store   at (BOH,KD)   size 1800x2000 label "Store"   uses storage
+    room id=r_staff   at (10800,KD) size 2700x2000 label "Staff"   uses utility
+  }
 
-  # The entrance sits on the cut corner, opening outward as a shopfront door
-  # must. A barn door serves the kitchen: it slides clear of the pass, and a
-  # swinging leaf here would sweep the service side of the counter.
-  door id=d_entry   on shell   at 30100 width 1500 hinge left swing out
-  door id=d_kitchen barn on w_spine at 3400 width 1200
-  door id=d_wc      on w_spine at 8400 width 900 swing into r_wc
-  door id=d_store   on w_k     at 1200 width 900 swing into r_store
-  door id=d_staff   on w_s     at 3000 width 800 swing into r_staff
+  # A pair of leaves on the cut corner. They open inward, so they never sweep
+  # the pavement; the tables stand clear of their swing. Staff step from the
+  # kitchen straight behind the counter. The customer WC is reached through
+  # its own lobby, never straight off the dining room, and is big enough to
+  # turn a wheelchair in. Deliveries come in from the lane, into the kitchen.
+  door double id=d_entry on shell at 34000 + CH / 2 width 1800 swing inward
+  door id=d_kitchen on w_boh at 1400 width 900 hinge near start swing into r_kitchen
+  opening id=o_lobby on w_boh at 7650 width 1000
+  door id=d_wc      on w_st  at 4200 width 1000 swing into r_lobby
+  door id=d_store   on w_k   at 1250 width 800 swing into r_store
+  door id=d_staff   on w_k   at 2350 width 800 swing into r_staff
+  door id=d_goods   on shell at W + 3800 width 1000 swing inward
 
-  window id=win_n1   at (1800,0)     width 2400 wall shell
-  window id=win_n2   at (4800,0)     width 2400 wall shell
-  window id=win_corner on shell at 29000 width 1500
-  window id=win_w    at (0,3000)     width 2000 wall shell
-  window id=win_kit  at (11000,700) width 1000 wall shell
-  window id=win_wc   at (7900,9000)  width 600  wall shell
-  window id=win_staff at (11000,7400) width 900 wall shell
+  # Shopfront glazing on both streets, one window to each table by the west
+  # wall; the kitchen looks onto the lane.
+  window id=win_w1 at (0,1500) width 1800 wall shell
+  window id=win_w2 at (0,3800) width 1800 wall shell
+  window id=win_w3 at (0,6100) width 1400 wall shell
+  window id=win_s1 at (4500,D) width 2000 wall shell
+  window id=win_s2 at (7500,D) width 2000 wall shell
+  window id=win_kit at (12275,0) width 1200 wall shell
+  window id=win_kit2 at (W,1700) width 1200 wall shell
+  window id=win_staff at (W,6000) width 900 wall shell
+  window id=win_wc  at (W,7550) width 600 wall shell
 
-  # Front of house — a polygonal room takes coordinates, never `anchor`.
-  furniture id=f_bar   counter at (6300,4600) size 600x2800 label "Counter" in r_cafe
-  furniture id=f_t1 table at (700,1000)  size 900x900 in r_cafe
-  furniture id=f_t2 table at (2300,1000) size 900x900 in r_cafe
-  furniture id=f_t3 table at (3900,1000) size 900x900 in r_cafe
-  furniture id=f_t4 table at (700,2700)  size 900x900 in r_cafe
-  furniture id=f_t5 table at (2300,2700) size 900x900 in r_cafe
-  furniture id=f_t6 table at (3900,2700) size 900x900 in r_cafe
-  furniture id=f_t7 table at (700,4400)  size 900x900 in r_cafe
-  furniture id=f_t8 table at (2300,4400) size 900x900 in r_cafe
+  # ── Front of house: forty covers ─────────────────────────────────────────
+  # Eight four-tops, three two-tops by the south window and two stools at the
+  # counter: 32 + 6 + 2 = 40. The aisles to the counter and to the WC are 800 mm or wider.
+  component four_top(cx, cy) {
+    furniture table at (cx - 450, cy - 450) size 900x900
+    furniture chair at (cx - 225, cy - 950) size 450x450
+    furniture chair at (cx - 225, cy + 500) size 450x450 rotate 180
+    furniture chair at (cx - 950, cy - 225) size 450x450 rotate 270
+    furniture chair at (cx + 500, cy - 225) size 450x450 rotate 90
+  }
+  component two_top(cx, cy) {
+    furniture table at (cx - 300, cy - 300) size 600x600
+    furniture chair at (cx - 800, cy - 225) size 450x450 rotate 270
+    furniture chair at (cx + 350, cy - 225) size 450x450 rotate 90
+  }
+  four_top(1500, 1500)
+  four_top(4200, 1500)
+  four_top(1500, 3800)
+  four_top(4200, 3800)
+  four_top(1500, 6100)
+  four_top(4200, 6100)
+  four_top(7300, 4600)
+  four_top(7300, 6750)
+  two_top(3900, 8900)
+  two_top(5800, 8900)
+  two_top(7700, 8900)
 
-  furniture id=f_sink   kitchen_sink in r_kitchen anchor top   flush size 800x600
-  furniture id=f_stove  stove        in r_kitchen anchor left  flush size 600x600
-  furniture id=f_fridge fridge       against wall w_k offset 3200 in r_kitchen
-  furniture id=f_prep   counter      in r_kitchen anchor right flush size 700x1800 label "Prep"
-  furniture id=f_wcp   wc    in r_wc anchor bottom-right flush size 400x700
-  furniture id=f_basin basin in r_wc anchor top-right    flush size 600x450
+  # The serving counter is an L in the corner by the kitchen door, its outer
+  # corner turned toward the entrance: the cake display faces the room, the
+  # till sits on the corner, and two stools take the far end. Behind it, the
+  # back counter carries the coffee machine. Staff come through from the
+  # kitchen behind the counter and step out at its east end.
+  furniture counter id=f_back1 against wall shell segment 0 offset 7050 size 900x600 in r_cafe
+  furniture coffee_machine id=f_coffee at (7500,125) size 900x600 label "Coffee"
+  furniture counter id=f_back2 against wall shell segment 0 offset 8650 size 500x600 in r_cafe
+  furniture display_cabinet id=f_cakes at (6400,1300) size 600x800 in r_cafe label "Cakes"
+  furniture till_counter id=f_till at (6400,2100) size 600x600 label "Till"
+  furniture serving_counter id=f_serve at (7000,2100) size 1100x600 label "Counter"
+  furniture stool at (7250,2750) size 400x400
+  furniture stool at (7700,2750) size 400x400
 
-  title { project "Corner Cafe" drawn_by "ArchCanvas" }
+  # ── Back of house ────────────────────────────────────────────────────────
+  # One cooking line under the lane window: fridge by the door, hob between
+  # worktops, sink and dishwasher at the end. Prep runs down the east wall.
+  furniture fridge       against wall shell segment 0 offset 9425  in r_kitchen
+  furniture counter      against wall shell segment 0 offset 10125 size 700x600 in r_kitchen
+  furniture stove        against wall shell segment 0 offset 10775 in r_kitchen
+  furniture counter      against wall shell segment 0 offset 11475 size 800x600 in r_kitchen
+  furniture kitchen_sink against wall shell segment 0 offset 12275 size 800x600 in r_kitchen
+  furniture dishwasher   against wall shell segment 0 offset 12975 in r_kitchen
+  furniture counter id=f_prep against wall shell segment 1 offset 1900 size 2000x700 in r_kitchen
+  furniture counter against wall w_k offset 3700 size 1300x600 in r_kitchen
+
+  furniture shelf  in r_store anchor left  flush size 400x1600
+  furniture locker in r_staff anchor bottom-right flush
+  furniture bench  in r_staff anchor bottom-left flush inset 100 size 1200x400
+
+  furniture wc    against wall shell segment 1 offset 9375 in r_wc
+  furniture basin against wall shell segment 1 offset 8450 in r_wc
+
+  # Chains written out rather than `dims auto all`, which also tags every
+  # wall's thickness: openings, then rooms, with the overall size once each way.
+  dim (11675,-125)->(-125,-125) offset 600
+  dim (12875,-125)->(11675,-125) offset 600
+  dim (13625,-125)->(12875,-125) offset 600
+  dim (9000,-125)->(0,-125) offset 1200
+  dim (13500,-125)->(9000,-125) offset 1200
+  dim (13625,-125)->(-125,-125) offset 1800
+  dim (-125,10125)->(3500,10125) offset 600
+  dim (3500,10125)->(5500,10125) offset 600
+  dim (5500,10125)->(6500,10125) offset 600
+  dim (6500,10125)->(8500,10125) offset 600
+  dim (8500,10125)->(13625,10125) offset 600
+  dim (0,10125)->(3000,10125) offset 1200
+  dim (3000,10125)->(9000,10125) offset 1200
+  dim (9000,10125)->(13500,10125) offset 1200
+  dim (-125,-125)->(-125,600) offset 600
+  dim (-125,600)->(-125,2400) offset 600
+  dim (-125,2400)->(-125,2900) offset 600
+  dim (-125,2900)->(-125,4700) offset 600
+  dim (-125,4700)->(-125,5400) offset 600
+  dim (-125,5400)->(-125,6800) offset 600
+  dim (-125,6800)->(-125,10125) offset 600
+  dim (-125,0)->(-125,7000) offset 1200
+  dim (-125,7000)->(-125,10000) offset 1200
+  dim (-125,-125)->(-125,10125) offset 1800
+  dim (13625,1100)->(13625,-125) offset 600
+  dim (13625,2300)->(13625,1100) offset 600
+  dim (13625,3300)->(13625,2300) offset 600
+  dim (13625,4300)->(13625,3300) offset 600
+  dim (13625,5550)->(13625,4300) offset 600
+  dim (13625,6450)->(13625,5550) offset 600
+  dim (13625,7250)->(13625,6450) offset 600
+  dim (13625,7850)->(13625,7250) offset 600
+  dim (13625,10125)->(13625,7850) offset 600
+  dim (13625,5000)->(13625,0) offset 1200
+  dim (13625,7000)->(13625,5000) offset 1200
+  dim (13625,10000)->(13625,7000) offset 1200
+
+  # The cut is located by hand, corner to jamb: the facade chains run along x
+  # and y alone. (A dimension across the doorway itself would print inside the
+  # building's outline, over the tables.)
+  let F  = 125 * 0.70710678          # outer face of the cut, off its centreline
+  let J  = (CH / 2 - 900) * 0.70710678 # corner to jamb, along x and along y
+  dim (0 - F,D - CUT + F)->(J - F,D - CUT + J + F) offset 600 text "1221"
+  dim (CUT - J - F,D - J + F)->(CUT - F,D + F) offset 600 text "1221"
+
+  title { project "Corner Cafe" }
 }

@@ -1,156 +1,193 @@
+# A gallery wing for a small museum: three exhibition rooms in a row, a
+# concourse that links them, and the visitor rooms along the street. Both long
+# facades bow outward on one shallow radius, so the wing reads as a single
+# lens-shaped volume; the cross walls stay straight, and so do the hanging
+# walls inside.
 plan "Gallery Wing" {
   units mm
-  grid 100
+  grid 1          # the arc points are computed exactly; a coarser grid would
+                  # snap the room corners off the curved walls
   paper A2 landscape
+  scale 1:100
   north up
   schedule rooms
 
-  # Both long facades bow outward. An `arc` clause makes that edge a true
-  # circular arc — the faces draw as arcs and openings walk the real run length.
-  # The plan is dimensioned by hand (end of file) rather than with `dims auto
-  # all`, whose facade chains run straight through both bows.
+  # The street is on the south: the glazed bow faces it, and the galleries
+  # turn their solid backs to the sun.
+  site { street south }
+
+  let W = 30000
+  let D = 17000
+  let S = 2000                          # how far each long facade bows out
+  let R = (15000 * 15000 + S * S) / (2 * S)   # 57250: one radius for both
+  # Where a facade arc crosses a given x.
+  let ny(x) = (R - S) - sqrt(R * R - (x - 15000) * (x - 15000))
+  let sy(x) = D + sqrt(R * R - (x - 15000) * (x - 15000)) - (R - S)
+
+  let G  = 10500   # gallery depth on the chord
+  let C  = 13000   # south face of the concourse
+
+  # Galleries A and C are lit from above and have no windows: four whole walls
+  # each to hang on. Gallery B, in the middle, keeps one window on the north
+  # bow, a pause with a view between rooms.
   wall id=shell exterior thickness 300 {
-    (0,0) (8000,0) arc (18000,0) radius 9000 cw (26000,0)
-    (26000,17000) (18000,17000) arc (8000,17000) radius 9000 cw (0,17000) close
+    (0,0) arc (W,0) radius R cw (W,D) arc (0,D) radius R cw close
   }
-  wall id=w_spine partition thickness 200 { (0,10500) (26000,10500) }
-  wall id=w_b1    partition thickness 200 { (8000,0) (8000,10500) }
-  wall id=w_b2    partition thickness 200 { (18000,0) (18000,10500) }
-  wall id=w_south partition thickness 200 { (0,13000) (26000,13000) }
-  wall id=w_s1    partition thickness 200 { (8000,13000) (8000,17000) }
-  wall id=w_s2    partition thickness 200 { (13000,13000) (13000,17000) }
-  wall id=w_s3    partition thickness 200 { (19000,13000) (19000,17000) }
-  wall id=w_s4    partition thickness 200 { (22000,13000) (22000,17000) }
+  wall id=w_spine partition thickness 200 { (0,G) (W,G) }
+  wall id=w_south partition thickness 200 { (0,C) (W,C) }
+  wall id=w_ab partition thickness 300 { (9000,ny(9000)) (9000,G) }
+  wall id=w_bc partition thickness 300 { (21000,ny(21000)) (21000,G) }
+  wall id=w_s1 partition thickness 150 { (3000,C) (3000,sy(3000)) }
+  wall id=w_s2 partition thickness 150 { (6000,C) (6000,sy(6000)) }
+  wall id=w_s3 partition thickness 150 { (12000,C) (12000,sy(12000)) }
+  wall id=w_s4 partition thickness 150 { (18000,C) (18000,sy(18000)) }
+  wall id=w_s5 partition thickness 150 { (26000,C) (26000,sy(26000)) }
+  # Cubicle screens between the pans.
+  wall id=w_cub1 partition thickness 50 { (4600,15500) (6000,15500) }
+  wall id=w_cub2 partition thickness 50 { (4600,16500) (6000,16500) }
 
   zone galleries "Galleries" {
-    room id=r_g1 at (0,0)     size 8000x10500  label "Gallery A"
-    room id=r_g2 at (8000,0)  size 10000x10500 label "Gallery B"
-    room id=r_g3 at (18000,0) size 8000x10500  label "Gallery C"
+    room id=r_g1 polygon (0,0) arc (4500,ny(4500)) radius R cw arc (9000,ny(9000)) radius R cw (9000,G) (0,G)
+      label "Gallery A"
+    room id=r_g2 polygon (9000,ny(9000)) arc (15000,ny(15000)) radius R cw arc (21000,ny(21000)) radius R cw (21000,G) (9000,G)
+      label "Gallery B"
+    room id=r_g3 polygon (21000,ny(21000)) arc (25500,ny(25500)) radius R cw arc (W,0) radius R cw (W,G) (21000,G)
+      label "Gallery C"
   }
   zone visitor "Visitor services" {
-    room id=r_concourse at (0,10500)     size 26000x2500 label "Concourse" uses circulation
-    room id=r_foyer     at (0,13000)     size 8000x4000  label "Foyer"     uses entry
-    room id=r_shop      at (8000,13000)  size 5000x4000  label "Shop"      uses storage
-    room id=r_cafe      at (13000,13000) size 6000x4000  label "Cafe"      uses dining
-    room id=r_wc        at (19000,13000) size 3000x4000  label "WC"        uses wc
+    room id=r_conc at (0,G) size W x (C - G) label "Concourse" uses circulation
+    room id=r_acc polygon (0,C) (3000,C) (3000,sy(3000)) arc (0,D) radius R cw
+      label "Accessible WC" uses wc
+    room id=r_wcs polygon (3000,C) (6000,C) (6000,sy(6000)) arc (3000,sy(3000)) radius R cw
+      label "WCs" uses wc
+    room id=r_shop polygon (6000,C) (12000,C) (12000,sy(12000)) arc (6000,sy(6000)) radius R cw
+      label "Shop" uses storage
+    room id=r_foyer polygon (12000,C) (18000,C) (18000,sy(18000)) arc (12000,sy(12000)) radius R cw
+      label "Foyer" uses entry
+    room id=r_cafe polygon (18000,C) (26000,C) (26000,sy(26000)) arc (22000,sy(22000)) radius R cw arc (18000,sy(18000)) radius R cw
+      label "Cafe" at (23500,15400) uses dining
   }
   zone back "Back of house" {
-    room id=r_plant at (22000,13000) size 4000x4000 label "Plant" uses utility
+    room id=r_plant polygon (26000,C) (W,C) (W,D) arc (26000,sy(26000)) radius R cw
+      label "Plant" uses utility
   }
 
-  # The entrance is on the straight run of the south facade, opening outward as
-  # a public exit must; the fire exit does the same at the east end.
-  door    id=d_main on shell at 66208 width 2400 hinge left swing out
-  door    id=d_exit on shell at 35100 width 1200 hinge left swing out
-  opening id=o_g1 on w_spine at 4000  width 3000
-  opening id=o_g2 on w_spine at 13000 width 3000
-  opening id=o_g3 on w_spine at 22000 width 3000
-  opening id=o_foyer on w_south at 4000  width 3000
-  door    id=d_shop  on w_south at 10500 width 1200 swing into r_shop
-  opening id=o_cafe  on w_south at 16000 width 2400
-  door    id=d_wc    on w_south at 20500 width 1000 swing into r_wc
-  door    id=d_plant on w_south at 24000 width 900  swing into r_plant
+  # The front door is on the crown of the south bow, on the axis of Gallery B:
+  # through the foyer, across the concourse and straight into the middle room.
+  # The galleries also open into each other on one line (an enfilade), so a
+  # visit is a loop, not a dead end. A fire exit closes the west end of the
+  # concourse; the plant room has its own service door on the east.
+  # An opening on a curve is placed by its run along the wall; each width is
+  # measured along the curve, chosen so its jambs fall on round plan positions.
+  door double id=d_main on shell at 62531 width 2400 swing outward
+  door id=d_exit  at (0,11750) width 1200 wall shell swing outward
+  door id=d_goods at (W,15000) width 1200 wall shell swing outward
 
-  window id=win_n1  on shell at 4000  width 3000
-  window id=win_n2  on shell at 13000 width 4000
-  window id=win_n3  on shell at 22000 width 3000
-  window id=win_w   at (0,5000)  width 2400 wall shell
-  window id=win_cafe on shell at 56000 width 3000
+  opening id=o_g1 on w_spine at 4500  width 3000
+  opening id=o_g2 on w_spine at 15000 width 4000
+  opening id=o_g3 on w_spine at 25500 width 3000
+  opening id=o_ab on w_ab at 4500 - ny(9000) width 2400
+  opening id=o_bc on w_bc at 4500 - ny(21000) width 2400
 
-  furniture id=f_bench1 bench at (3400,9400)  size 2400x600 label "Bench" in r_g1
-  furniture id=f_bench2 bench at (11800,9400) size 2400x600 label "Bench" in r_g2
-  furniture id=f_bench3 bench at (21400,9400) size 2400x600 label "Bench" in r_g3
-  furniture id=f_bench4 bench at (6000,11400)  size 2400x600 label "Bench" in r_concourse
-  furniture id=f_bench5 bench at (17000,11400) size 2400x600 label "Bench" in r_concourse
-  furniture id=f_till  counter in r_shop anchor left flush size 700x2400 label "Till"
-  furniture id=f_bar   counter in r_cafe anchor left flush size 700x2400 label "Counter"
-  furniture id=f_ct1 table at (14600,14200) size 900x900 in r_cafe
-  furniture id=f_ct2 table at (16200,14200) size 900x900 in r_cafe
-  furniture id=f_ct3 table at (17600,14200) size 900x900 in r_cafe
-  furniture id=f_wcp   wc    in r_wc anchor left  flush size 700x400
-  furniture id=f_basin basin in r_wc anchor right flush size 450x600
+  door    id=d_acc   on w_south at 2350  width 900 hinge near end swing into r_acc
+  door    id=d_wcs   on w_south at 3700  width 900 hinge near start swing into r_wcs
+  opening id=o_shop  on w_south at 9000  width 2400
+  opening id=o_foyer on w_south at 15000 width 4800
+  opening id=o_cafe  on w_south at 22000 width 3000
+  door    id=d_plant on w_south at 28000 width 1000 swing into r_plant
 
-  # ── Dimensions ─────────────────────────────────────────────────────────────
-  # The GB/T chains `dims auto all` draws — openings, rooms, overall — written
-  # out by hand, at its tier offsets (1.2, 3.4 and 5.6 × the display drawing's
-  # 526 mm dimension text) from the outer faces. Two things differ:
-  #  - the openings chains on the bowed facades stop where each bow springs
-  #    (x 8000 and 18000); auto ran one span across the bow and printed it on
-  #    the curved wall. The window in each bow is dimensioned on the arc
-  #    instead, jamb to jamb, with its width along the arc.
-  #  - the room chains tick x 13000 off the bow's outer apex, so that witness
-  #    line starts at the curve, as auto's did, not inside the building.
-  let FN = -150        # outer faces of the straight runs: north, south, west, east
-  let FS = 17150
-  let FW = -150
-  let FE = 26150
-  let AN = -1666.69    # outer face of each bow at its apex (x 13000)
-  let AS = 18666.69
-  let T0 = 631.2       # openings tier
-  let T1 = 1788.4      # rooms tier
-  let T2 = 2945.6      # overall tier
+  window id=win_b     on shell at 15177 width 4001
+  window id=win_shop  on shell at 68545 width 3017
+  window id=win_cafe1 on shell at 57273 width 2511
+  window id=win_cafe2 on shell at 53745 width 2530
+  window id=win_conc  at (W,11750) width 1600 wall shell
 
-  # North — read right to left, so a positive offset lands outside.
-  dim (2500,FN)->(-150,FN) offset T0
-  dim (5500,FN)->(2500,FN) offset T0
-  dim (8000,FN)->(5500,FN) offset T0
-  dim (19900,FN)->(18000,FN) offset T0
-  dim (22900,FN)->(19900,FN) offset T0
-  dim (26150,FN)->(22900,FN) offset T0
-  dim (8000,FN)->(0,FN) offset T1
-  dim (13000,AN)->(8000,AN) offset T1 - (FN - AN)
-  dim (18000,AN)->(13000,AN) offset T1 - (FN - AN)
-  dim (19000,FN)->(18000,FN) offset T1
-  dim (22000,FN)->(19000,FN) offset T1
-  dim (26000,FN)->(22000,FN) offset T1
-  dim (FE,FN)->(FW,FN) offset T2
-  # South — left to right.
-  dim (-150,FS)->(2800,FS) offset T0
-  dim (2800,FS)->(5200,FS) offset T0
-  dim (5200,FS)->(8000,FS) offset T0
-  dim (18000,FS)->(26150,FS) offset T0
-  dim (0,FS)->(8000,FS) offset T1
-  dim (8000,AS)->(13000,AS) offset T1 - (AS - FS)
-  dim (13000,AS)->(18000,AS) offset T1 - (AS - FS)
-  dim (18000,FS)->(19000,FS) offset T1
-  dim (19000,FS)->(22000,FS) offset T1
-  dim (22000,FS)->(26000,FS) offset T1
-  dim (FW,FS)->(FE,FS) offset T2
-  # West — top to bottom.
-  dim (FW,-150)->(FW,3800) offset T0
-  dim (FW,3800)->(FW,6200) offset T0
-  dim (FW,6200)->(FW,17150) offset T0
-  dim (FW,0)->(FW,10500) offset T1
-  dim (FW,10500)->(FW,13000) offset T1
-  dim (FW,13000)->(FW,17000) offset T1
-  dim (FW,FN)->(FW,FS) offset T2
-  # East — bottom to top.
-  dim (FE,17150)->(FE,9100) offset T0
-  dim (FE,9100)->(FE,7900) offset T0
-  dim (FE,7900)->(FE,-150) offset T0
-  dim (FE,17000)->(FE,13000) offset T1
-  dim (FE,13000)->(FE,10500) offset T1
-  dim (FE,10500)->(FE,0) offset T1
-  dim (FE,FS)->(FE,FN) offset T2
+  # Galleries: a bench in each room, the art on the solid walls.
+  furniture bench at (3300,4200)  size 2400x600 in r_g1
+  furniture bench at (13800,4200) size 2400x600 in r_g2
+  furniture bench at (24300,4200) size 2400x600 in r_g3
 
-  # The two bowed windows, jamb to jamb on the arc's inner face, reading inward
-  # (on the centreline the chord would lie over the glazing). The text states
-  # the width along the arc, not the chord.
-  dim (10761.65,-1078.95)->(14660.51,-1209.51) offset 0 text "4000"
-  dim (15335.77,18052.88)->(12414.2,18347.28) offset 0 text "3000"
+  furniture wall_art against wall w_ab offset 1500 - ny(9000) in r_g1
+  furniture wall_art against wall w_ab offset 8000 - ny(9000) in r_g1
+  furniture wall_art against wall w_ab offset 1500 - ny(9000) in r_g2
+  furniture wall_art against wall w_ab offset 8000 - ny(9000) in r_g2
+  furniture wall_art against wall w_bc offset 1500 - ny(21000) in r_g2
+  furniture wall_art against wall w_bc offset 8000 - ny(21000) in r_g2
+  furniture wall_art against wall w_bc offset 1500 - ny(21000) in r_g3
+  furniture wall_art against wall w_bc offset 8000 - ny(21000) in r_g3
+  furniture wall_art against wall shell segment 3 offset 12000 in r_g1
+  furniture wall_art against wall shell segment 3 offset 15500 in r_g1
+  furniture wall_art against wall shell segment 1 offset 1500 in r_g3
+  furniture wall_art against wall shell segment 1 offset 5000 in r_g3
 
-  # Radius call-outs, 30° east of each apex, clear of the window dimensions.
-  # North: from the centre, across the open floor of Gallery B. South: the centre
-  # is in Gallery B, two rooms and a wall away, so the leader is cut short and
-  # stays in the cafe's bow instead of running down the Shop/Cafe wall.
-  dim (13000,7483.31)->(17500,-310.91) offset 0 text "R9000"
-  dim (16350,15319.06)->(17500,17310.91) offset 0 text "R9000"
+  # The information desk faces the door; the shop sits on the way out.
+  furniture reception_desk id=f_info at (12500,14200) size 700x2000 rotate 90 in r_foyer
 
-  # Wall thicknesses: the shell on the east wall, as auto placed it, and the
-  # spine on a solid run of it — auto put that one in Gallery B's opening, on
-  # top of the bench.
-  dim (FE,5275)->(25850,5275) offset 0
-  dim (16500,10600)->(16500,10400) offset 0
+  furniture bar_counter against wall w_s5 offset 2000 size 2400x600 in r_cafe
+  furniture table at (19200,14600) size 800x800 in r_cafe
+  furniture chair at (19375,14050) size 450x450
+  furniture chair at (19375,15500) size 450x450 rotate 180
+  furniture table at (21300,14600) size 800x800 in r_cafe
+  furniture chair at (21475,14050) size 450x450
+  furniture chair at (21475,15500) size 450x450 rotate 180
+  furniture table at (19200,16700) size 800x800 in r_cafe
+  furniture chair at (19375,16150) size 450x450
+  furniture chair at (19375,17600) size 450x450 rotate 180
+  furniture table at (21300,16700) size 800x800 in r_cafe
+  furniture chair at (21475,16150) size 450x450
+  furniture chair at (21475,17600) size 450x450 rotate 180
 
-  title { project "Gallery Wing" drawn_by "ArchCanvas" }
+  furniture bookshelf against wall w_s2 offset 2400 size 2400x400 in r_shop
+  furniture display_cabinet at (8400,15300) size 1800x800 in r_shop
+  furniture counter against wall w_s3 offset 1300 size 1600x600 in r_shop
+
+  furniture wc    against wall w_s2 offset 2000 in r_wcs
+  furniture wc    against wall w_s2 offset 3000 in r_wcs
+  furniture wc    against wall w_s2 offset 4000 in r_wcs
+  furniture basin against wall w_s1 offset 1500 in r_wcs
+  furniture basin against wall w_s1 offset 2300 in r_wcs
+
+  furniture wc    against wall shell segment 3 offset 3400 in r_acc
+  furniture basin against wall w_s1 offset 1500 in r_acc
+
+  furniture boiler       at (26150,13200) size 600x600 in r_plant
+  furniture water_heater at (26150,13950) size 500x500 in r_plant
+
+  # ── Dimensions ─────────────────────────────────────────────────────────
+  # Written out, not `dims auto`: its radius call-out would run to the arcs'
+  # centre, 57 m away. Each chain's ticks start at the facade, and every
+  # line in a tier lands on one level beyond the crown of the bow.
+
+  # South and east: openings, then overall; the room bays are read on the
+  # north and west, so no chain repeats another.
+  dim (-150,18656.6)->(7500,18656.6) offset 2293.4
+  dim (7500,18972.9)->(10500,18972.9) offset 1977.1
+  dim (10500,19137.4)->(13800,19137.4) offset 1812.6
+  dim (13800,19137.4)->(16200,19137.4) offset 1812.6
+  dim (16200,19137.4)->(19000,19137.4) offset 1812.6
+  dim (19000,19010.1)->(25000,19010.1) offset 1939.9
+  dim (25000,18269.9)->(30150,18269.9) offset 2680.1
+  dim (-150,17109.1)->(30150,17109.1) offset 4740.9
+  # North: openings, rooms, overall.
+  dim (13000,-2115.1)->(-150,-2115.1) offset 1334.9
+  dim (17000,-2115.1)->(13000,-2115.1) offset 1334.9
+  dim (30150,-2115.1)->(17000,-2115.1) offset 1334.9
+  dim (9000,-1834.7)->(0,-1834.7) offset 2515.3
+  dim (21000,-1834.7)->(9000,-1834.7) offset 2515.3
+  dim (30000,-1834.7)->(21000,-1834.7) offset 2515.3
+  dim (30150,-109.1)->(-150,-109.1) offset 5140.9
+  # West, top to bottom: openings, rooms, overall; east, bottom to top.
+  dim (-150,-150)->(-150,11150) offset 1300
+  dim (-150,11150)->(-150,12350) offset 1300
+  dim (-150,12350)->(-150,17150) offset 1300
+  dim (-150,0)->(-150,10500) offset 2200
+  dim (-150,10500)->(-150,13000) offset 2200
+  dim (-150,13000)->(-150,17000) offset 2200
+  dim (-150,-150)->(-150,17150) offset 3100
+  dim (30150,10950)->(30150,-150) offset 1300
+  dim (30150,12550)->(30150,10950) offset 1300
+  dim (30150,17150)->(30150,12550) offset 1300
+  dim (30150,17150)->(30150,-150) offset 2200
+
+  title { project "Gallery Wing" }
 }

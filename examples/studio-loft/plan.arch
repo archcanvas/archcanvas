@@ -1,43 +1,92 @@
 plan "Studio Loft" {
   units mm
   grid 50
-  paper A3 landscape
+  paper A3 portrait
   north up
-  dims auto all
   schedule rooms
   legend
 
-  let W = 6000
-  let D = 7600
-  let CORE = 4200
+  # A corner loft. The access gallery runs along the east side, so the
+  # bathroom and a small entrance hall sit there; the long south and west
+  # walls are where the light is, and the one big room takes both.
+  site { street east hemisphere north }
 
-  wall id=shell  exterior  thickness 200 { (0,0) (W,0) (W,D) (0,D) close }
-  wall id=w_core partition thickness 100 { (CORE,0) (CORE,D) }
-  wall id=w_bath partition thickness 100 { (CORE,4600) (W,4600) }
+  let W = 7000      # outer width, wall centrelines
+  let D = 7400      # outer depth
+  let CORE = 4600   # the bathroom and hall line up along the east side
+  let HALL_Y = 2400
+  let HALL_D = 1400
+  let ALC = 3000    # the sleeping alcove, a square in the south-west
+  let ALC_Y = D - ALC
 
-  room id=r_studio at (0,0)        size 4200x7600 label "Studio / Kitchen" uses living kitchen
-  room id=r_alcove at (CORE,0)     size 1800x4600 label "Sleeping Alcove"  uses bedroom
-  room id=r_bath   at (CORE,4600)  size 1800x3000 label "Bath"             uses bath
+  # The bathroom opens off the hall, never off the kitchen.
+  room id=r_bath   at (CORE,0)      size 2400x2400 label "Bath" uses bath
+  room id=r_hall   at (CORE,HALL_Y) size 2400x1400 label "Hall" uses entry hall
+  room id=r_alcove at (0,ALC_Y)     size 3000x3000 label "Sleeping" uses bedroom
+  # One big room wraps round them: kitchen along the north wall, the table
+  # at the west window, living to the south beside the balcony.
+  room id=r_studio polygon (0,0) (CORE,0) (CORE,HALL_Y + HALL_D) (W,HALL_Y + HALL_D) (W,D) (ALC,D) (ALC,ALC_Y) (0,ALC_Y) label "Living / Kitchen" uses living kitchen dining
 
-  door    id=d_front  on shell  at 16400 width 1000 hinge left swing into r_studio
-  opening id=o_alcove on w_core at 1500  width 1000
-  door    id=d_bath   on w_core at 6000  width 800  swing into r_bath
+  walls from rooms exterior 250 partition 100
 
-  window id=win_n     at (1400,0)    width 1600 wall shell
-  window id=win_w     at (0,5000)    width 1600 wall shell
-  window id=win_alcove at (6000,2000) width 1200 wall shell
-  window id=win_bath  at (6000,6400) width 600  wall shell
+  # ---- doors ---------------------------------------------------------------
+  door id=d_front on r_hall.right at center width 1000 hinge near end swing into r_hall
+  opening id=o_hall between r_hall and r_studio at 700 from r_hall.top width 1000
+  door id=d_bath between r_hall and r_bath at 1300 from r_hall.left width 800 swing into r_bath
+  # The alcove closes with a wide sliding screen: open, the bed shares the
+  # south light; shut, it is a bedroom.
+  door id=d_alcove sliding between r_alcove and r_studio at 1500 from r_alcove.top width 1600
+  # A glass slider onto the balcony, beside a south window for the sofa.
+  door id=d_balcony glazed_sliding on r_studio.bottom at 2700 from start width 2000
 
-  # Kitchen run backed onto the north wall, sizes from the fixture catalogue.
-  furniture id=f_sink  kitchen_sink against wall shell segment 0 offset 700 in r_studio
-  furniture id=f_stove stove        against wall shell segment 0 offset 1550 in r_studio
-  furniture id=f_fridge fridge      against wall shell segment 0 offset 2350 in r_studio
-  furniture id=f_sofa  sofa  in r_studio anchor bottom-left flush inset 500 size 1900x850
-  furniture id=f_table table in r_studio anchor left  inset 500 size 1100x700
-  furniture id=f_bed   bed   in r_alcove anchor bottom flush inset 300 size 1400x1900 label "Double"
-  furniture id=f_basin basin in r_bath   anchor top-right    flush size 600x450
-  furniture id=f_wc    wc    in r_bath   anchor bottom-right flush size 400x700
-  furniture id=f_shower shower in r_bath anchor bottom-left  flush size 900x900
+  # ---- windows -------------------------------------------------------------
+  window id=win_living  on r_studio.bottom at 900 from start width 1000
+  window id=win_kitchen on r_studio.top at 1925 from start width 1000
+  window id=win_dining  on r_studio.left at 2300 from start width 1400
+  window id=win_bath    on r_bath.right width 700
+  window id=win_alc_s   on r_alcove.bottom width 1400
+  window id=win_alc_w   on r_alcove.left width 1000
 
-  title { project "Studio Loft" drawn_by "ArchCanvas" }
+  # ---- kitchen: fridge, worktop, sink under the window, worktop, hob, worktop
+  furniture fridge       against r_studio.top offset 475  size 700x650 in r_studio
+  furniture counter      against r_studio.top offset 1125 size 600x600 in r_studio
+  furniture kitchen_sink against r_studio.top offset 1925 size 1000x600 in r_studio
+  furniture counter      against r_studio.top offset 2725 size 600x600 in r_studio
+  furniture stove        against r_studio.top offset 3325 size 600x600 in r_studio
+  furniture counter      against r_studio.top offset 3925 size 600x600 in r_studio
+
+  # ---- dining at the west window ----------------------------------------------
+  furniture id=t_dining table at (1100,1900) size 1400x800 in r_studio
+  furniture chair at (1250,1400) size 450x450 facing t_dining in r_studio
+  furniture chair at (1900,1400) size 450x450 facing t_dining in r_studio
+  furniture chair at (1250,2750) size 450x450 facing t_dining in r_studio
+  furniture chair at (1900,2750) size 450x450 facing t_dining in r_studio
+
+  # A coat cupboard just inside the hall opening, on the bathroom wall.
+  furniture wardrobe at (3950,1400) size 600x900 rotate 90 in r_studio
+
+  # ---- living: the sofa faces the balcony glass ---------------------------------
+  furniture id=t_coffee coffee_table at (4450,5500) size 1100x600 in r_studio
+  furniture sofa at (3900,4300) size 2200x900 facing t_coffee in r_studio
+  furniture armchair at (6000,5400) size 800x800 facing t_coffee in r_studio
+
+  # ---- hall, bath and alcove ----------------------------------------------------
+  furniture bathtub in r_bath anchor top flush size 1700x700
+  furniture wc     against r_bath.left offset 1450 size 400x700 in r_bath
+  furniture basin  against r_bath.right offset 1700 size 600x450 in r_bath
+  furniture bed      in r_alcove anchor left flush size 2000x1500 label "Double"
+  furniture wardrobe in r_alcove anchor top-left flush size 1200x600
+
+  outdoor id=g_balcony balcony at (3600,7525) size 3400x1500 label "Balcony"
+
+  # Dimensions on the north and street faces, clear of the balcony.
+  dim (-125,-125)->(4600,-125) offset -700
+  dim (4600,-125)->(7125,-125) offset -700
+  dim (-125,-125)->(7125,-125) offset -1350
+  dim (7125,-125)->(7125,2400) offset -700
+  dim (7125,2400)->(7125,3800) offset -700
+  dim (7125,3800)->(7125,7525) offset -700
+  dim (7125,-125)->(7125,7525) offset -1350
+
+  title { project "Studio Loft" }
 }
