@@ -1,44 +1,69 @@
+# A garden office at the far end of a long garden: one bright studio that
+# looks back down the garden to the house, a meeting and tea nook tucked into
+# the back corner, and a loo and a store along the boundary.
 plan "Garden Office" {
   units mm
   grid 50
-  scale 1:100
+  scale 1:50
   north up
   dims auto all
 
-  # The plot fronts the street on the north; the garden — and, north of the
-  # equator, the sun — is on the south. The studio takes that whole facade.
-  site { street north }
+  # The house and its street are to the south, so the studio's glass faces
+  # the garden and the sun. A deep eave (the dashed line) keeps the high summer
+  # sun off the desks and lets the low winter sun in.
+  site { street south }
 
   let W = 8400
-  let D = 6600
-  let STUDIO = 5000
+  let D = 5800
+  let BACK = 1800   # the service strip on the north boundary
+  let NOOK = 4600   # where the meeting nook starts
 
-  wall id=shell  exterior  thickness 200 { (0,0) (W,0) (W,D) (0,D) close }
-  wall id=w_east partition thickness 100 { (STUDIO,0) (STUDIO,D) }
-  wall id=w_a    partition thickness 100 { (STUDIO,3000) (W,3000) }
-  wall id=w_b    partition thickness 100 { (STUDIO,4600) (W,4600) }
+  wall id=shell exterior thickness 200 { (0,0) (W,0) (W,D) (0,D) close }
+  wall id=w_back partition thickness 100 { (0,BACK) (NOOK,BACK) (NOOK,0) }
+  wall id=w_wc   partition thickness 100 { (1800,0) (1800,BACK) }
 
-  room id=r_studio  at (0,0)         size 5000x6600 label "Studio"  uses office
-  room id=r_meeting at (STUDIO,0)    size 3400x3000 label "Meeting" uses office
-  room id=r_store   at (STUDIO,3000) size 3400x1600 label "Store"   uses storage
-  room id=r_wc      at (STUDIO,4600) size 3400x2000 label "WC"      uses wc
+  roof overhang 600
 
-  door    id=d_front   on shell  at 4000 width 1000 hinge left swing into r_studio
-  opening id=o_meeting on w_east at 1200 width 1400
-  door    id=d_store   on w_east at 3800 width 800 swing into r_store
-  door    id=d_wc      on w_east at 5600 width 800 swing into r_wc
+  room id=r_studio polygon (0,BACK) (NOOK,BACK) (NOOK,0) (W,0) (W,D) (0,D)
+    label "Studio" at (3000,3300) uses office
+  room id=r_wc    at (0,0)    size 1800x1800 label "WC"    uses wc
+  room id=r_store at (1800,0) size 2800x1800 label "Store" uses storage
 
-  window id=win_garden at (2400,6600) width 2400 wall shell
-  window id=win_west   at (0,3300)    width 2000 wall shell
-  window id=win_meet   at (8400,1500) width 1600 wall shell
-  window id=win_wc     at (8400,5600) width 600  wall shell
+  # A sliding glass wall opens the studio onto the deck; nothing swings.
+  outdoor deck at (4200,D + 100) size 4200x2000 label "Deck"
 
-  furniture id=f_desk1 desk  in r_studio  anchor top-left      inset 500 size 1800x800  label "Desk"
-  furniture id=f_desk2 desk  in r_studio  anchor left          inset 500 size 1800x800  label "Desk"
-  furniture id=f_sofa  sofa  in r_studio  anchor bottom-left   flush inset 600 size 1900x850
-  furniture id=f_table table in r_meeting centered size 1600x1000 label "Meeting table"
-  furniture id=f_wc    wc    in r_wc      anchor bottom-right  flush size 400x700
-  furniture id=f_basin basin in r_wc      anchor top-right     flush size 600x450
+  door glazed_sliding id=d_garden on shell at W + D + 2400 width 2800 slide left
+  door id=d_wc    on w_back at 1250 width 800 swing into r_studio
+  door id=d_store on w_back at 3950 width 900 swing into r_store
 
-  title { project "Garden Office" drawn_by "ArchCanvas" }
+  window id=win_desk at (2200,D)  width 3000 wall shell
+  window id=win_w    at (0,3800)  width 1200 wall shell
+  window id=win_e    at (W,3800)  width 1200 wall shell
+  window id=win_nook at (6800,0)  width 1600 wall shell
+  window id=win_wc   at (0,900)   width 500  wall shell
+
+  # Two desks under the long south window, a bookcase on the side wall.
+  furniture desk at (700,5000)  size 1600x700 rotate 180
+  furniture desk at (2500,5000) size 1600x700 rotate 180
+  furniture bookshelf against wall shell segment 3 offset 3200 size 1200x350 in r_studio
+
+  # The nook: a tea counter and sink, a table for four under a north window,
+  # and a sofa by the east window for a less formal chat.
+  furniture counter      against wall w_back segment 1 offset 500  size 800x600 in r_studio
+  furniture kitchen_sink against wall w_back segment 1 offset 1300 size 800x600 in r_studio
+  furniture table id=f_meet at (6200,700) size 1200x800
+  furniture chair at (6275,150)  size 450x450
+  furniture chair at (6875,150)  size 450x450
+  furniture chair at (6275,1600) size 450x450 rotate 180
+  furniture chair at (6875,1600) size 450x450 rotate 180
+  furniture sofa at (7400,2700) size 900x2000 rotate 90
+  furniture coffee_table at (6500,3200) size 600x1000
+
+  furniture wc    against wall shell segment 0 offset 600 in r_wc
+  furniture basin against wall w_wc offset 1000 in r_wc
+
+  furniture shelf in r_store anchor top-right flush size 2200x400
+  furniture shelf in r_store anchor top-left flush size 400x1200
+
+  title { project "Garden Office" }
 }

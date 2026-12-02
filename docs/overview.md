@@ -44,11 +44,11 @@ of rough options you have to choose between blind.
 
 |  |  |  |
 |:-:|:-:|:-:|
-| <img src="../assets/screenshots/hero.webp" alt="The ArchCanvas home page: Describe your home, get a real, dimensioned floor plan, over an empty brief box with a Design my plan button, the line Your first design is free and starts now — no account needed, three example chips (Flat, Bungalow, Café), and a floor plan drawn faintly behind" width="280" /> | <img src="../assets/screenshots/what-you-get.webp" alt="What one brief turns into: a quoted L-shaped bungalow brief, then its dimensioned floor plan beside the 3D preview of the same plan" width="280" /> | <img src="../assets/screenshots/pricing.webp" alt="Pricing: pay per result — Free $0 for one credit, Starter $10 for five credits, Pro $25 for fifteen credits" width="280" /> |
+| <img src="../assets/screenshots/hero.webp" alt="The ArchCanvas home page: Describe your home, get a real, dimensioned floor plan, over an empty brief box with a Design my plan button, the line Your first design is free and starts now — no account needed, three example chips (Flat, Bungalow, Café), and a floor plan drawn faintly behind" width="280" /> | <img src="../assets/screenshots/what-you-get.webp" alt="A sample brief, and a plan for it: a quoted L-shaped bungalow brief, then its dimensioned floor plan beside the 3D preview of the same plan" width="280" /> | <img src="../assets/screenshots/pricing.webp" alt="Pricing: pay per result — Free $0 for one credit, Starter $10 for five credits, Pro $25 for fifteen credits" width="280" /> |
 
 <img src="../assets/screenshots/mobile-hero.webp" alt="The ArchCanvas home page on a phone: the headline, the brief box with Design my plan, the line Your first design is free and starts now — no account needed, and the three example chips" width="200" />
 
-<img src="../assets/screenshots/demo.gif" alt="On the ArchCanvas home page, choosing each example (Flat, Bungalow, Café) fills the brief box with that project's brief and redraws the floor plan behind it; then the page scrolls to the floor plan and 3D preview that one brief turns into" width="860" />
+<img src="../assets/screenshots/demo.gif" alt="On the ArchCanvas home page, choosing each example (Flat, Bungalow, Café) fills the brief box with that project's brief and redraws the floor plan behind it; then the page scrolls to a sample brief with its floor plan and 3D preview" width="860" />
 
 </div>
 
@@ -68,52 +68,80 @@ studio, not a screen recording. The two-minute cut is [on YouTube](https://youtu
 
 ## See it
 
-This is not a mockup. Every drawing on this page is the real output of the real pipeline. Here is
-one of them, [`examples/garden-office`](../examples/garden-office/) — the source the AI wrote, and the
-sheet it compiled to.
+This is not a mockup. Every plan drawing on this page is what the compiler drew from real source.
+Here is one of the ten sample plans, [`examples/garden-office`](../examples/garden-office/): written by
+hand in ArchLang and run through the same checks as every design ArchCanvas draws, beside the sheet it
+compiled to.
 
 ```arch
+# A garden office at the far end of a long garden: one bright studio that
+# looks back down the garden to the house, a meeting and tea nook tucked into
+# the back corner, and a loo and a store along the boundary.
 plan "Garden Office" {
   units mm
   grid 50
-  scale 1:100
+  scale 1:50
   north up
   dims auto all
 
-  # The plot fronts the street on the north; the garden — and, north of the
-  # equator, the sun — is on the south. The studio takes that whole facade.
-  site { street north }
+  # The house and its street are to the south, so the studio's glass faces
+  # the garden and the sun. A deep eave (the dashed line) keeps the high summer
+  # sun off the desks and lets the low winter sun in.
+  site { street south }
 
   let W = 8400
-  let D = 6600
-  let STUDIO = 5000
+  let D = 5800
+  let BACK = 1800   # the service strip on the north boundary
+  let NOOK = 4600   # where the meeting nook starts
 
-  wall id=shell  exterior  thickness 200 { (0,0) (W,0) (W,D) (0,D) close }
-  wall id=w_east partition thickness 100 { (STUDIO,0) (STUDIO,D) }
-  wall id=w_a    partition thickness 100 { (STUDIO,3000) (W,3000) }
-  wall id=w_b    partition thickness 100 { (STUDIO,4600) (W,4600) }
+  wall id=shell exterior thickness 200 { (0,0) (W,0) (W,D) (0,D) close }
+  wall id=w_back partition thickness 100 { (0,BACK) (NOOK,BACK) (NOOK,0) }
+  wall id=w_wc   partition thickness 100 { (1800,0) (1800,BACK) }
 
-  room id=r_studio  at (0,0)         size 5000x6600 label "Studio"  uses office
-  room id=r_meeting at (STUDIO,0)    size 3400x3000 label "Meeting" uses office
-  room id=r_store   at (STUDIO,3000) size 3400x1600 label "Store"   uses storage
-  room id=r_wc      at (STUDIO,4600) size 3400x2000 label "WC"      uses wc
+  roof overhang 600
 
-  door    id=d_front   on shell  at 4000 width 1000 hinge left swing into r_studio
-  opening id=o_meeting on w_east at 1200 width 1400
-  door    id=d_store   on w_east at 3800 width 800 swing into r_store
-  door    id=d_wc      on w_east at 5600 width 800 swing into r_wc
+  room id=r_studio polygon (0,BACK) (NOOK,BACK) (NOOK,0) (W,0) (W,D) (0,D)
+    label "Studio" at (3000,3300) uses office
+  room id=r_wc    at (0,0)    size 1800x1800 label "WC"    uses wc
+  room id=r_store at (1800,0) size 2800x1800 label "Store" uses storage
 
-  window id=win_garden at (2400,6600) width 2400 wall shell
-  window id=win_west   at (0,3300)    width 2000 wall shell
-  window id=win_meet   at (8400,1500) width 1600 wall shell
-  window id=win_wc     at (8400,5600) width 600  wall shell
+  # A sliding glass wall opens the studio onto the deck; nothing swings.
+  outdoor deck at (4200,D + 100) size 4200x2000 label "Deck"
 
-  furniture id=f_desk1 desk  in r_studio  anchor top-left    inset 500 size 1800x800 label "Desk"
-  furniture id=f_sofa  sofa  in r_studio  anchor bottom-left flush inset 600 size 1900x850
-  furniture id=f_table table in r_meeting centered size 1600x1000 label "Meeting table"
-  furniture id=f_wc    wc    in r_wc      anchor bottom-right flush size 400x700
+  door glazed_sliding id=d_garden on shell at W + D + 2400 width 2800 slide left
+  door id=d_wc    on w_back at 1250 width 800 swing into r_studio
+  door id=d_store on w_back at 3950 width 900 swing into r_store
 
-  title { project "Garden Office" drawn_by "ArchCanvas" }
+  window id=win_desk at (2200,D)  width 3000 wall shell
+  window id=win_w    at (0,3800)  width 1200 wall shell
+  window id=win_e    at (W,3800)  width 1200 wall shell
+  window id=win_nook at (6800,0)  width 1600 wall shell
+  window id=win_wc   at (0,900)   width 500  wall shell
+
+  # Two desks under the long south window, a bookcase on the side wall.
+  furniture desk at (700,5000)  size 1600x700 rotate 180
+  furniture desk at (2500,5000) size 1600x700 rotate 180
+  furniture bookshelf against wall shell segment 3 offset 3200 size 1200x350 in r_studio
+
+  # The nook: a tea counter and sink, a table for four under a north window,
+  # and a sofa by the east window for a less formal chat.
+  furniture counter      against wall w_back segment 1 offset 500  size 800x600 in r_studio
+  furniture kitchen_sink against wall w_back segment 1 offset 1300 size 800x600 in r_studio
+  furniture table id=f_meet at (6200,700) size 1200x800
+  furniture chair at (6275,150)  size 450x450
+  furniture chair at (6875,150)  size 450x450
+  furniture chair at (6275,1600) size 450x450 rotate 180
+  furniture chair at (6875,1600) size 450x450 rotate 180
+  furniture sofa at (7400,2700) size 900x2000 rotate 90
+  furniture coffee_table at (6500,3200) size 600x1000
+
+  furniture wc    against wall shell segment 0 offset 600 in r_wc
+  furniture basin against wall w_wc offset 1000 in r_wc
+
+  furniture shelf in r_store anchor top-right flush size 2200x400
+  furniture shelf in r_store anchor top-left flush size 400x1200
+
+  title { project "Garden Office" }
 }
 ```
 
@@ -121,7 +149,7 @@ plan "Garden Office" {
 
 | The compiled sheet |
 |:-:|
-| <img src="../examples/garden-office/plan.svg" alt="The compiled Garden Office floor plan: a titled drawing sheet with dimensioned studio, meeting room, store and WC" width="420" /> |
+| <img src="../examples/garden-office/plan.svg" alt="The compiled Garden Office floor plan: a dimensioned studio with a meeting and tea nook, a WC and a store, and a deck beyond the sliding glass wall" width="420" /> |
 
 </div>
 
@@ -134,7 +162,7 @@ of a design — because it *is* the design.
 
 ## Gallery
 
-Ten worked examples. Every one ships its source and its compiled sheet in
+Ten sample plans. Every one ships its source and its compiled sheet in
 [`examples/`](../examples/) — clone the repo and recompile them yourself.
 
 | | | |

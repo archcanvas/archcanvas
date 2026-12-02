@@ -1,80 +1,122 @@
-plan "Accessible Clinic" {
+# A small neighbourhood clinic on one level, planned so a wheelchair user
+# reaches every room without help: no steps, no door under 1000 mm wide, an
+# 1800 mm corridor, and a 1500 mm turning circle kept free in every room a
+# patient uses.
+plan "Neighbourhood Clinic" {
   units mm
   grid 50
   paper A3 landscape
+  scale 1:100
   north up
   dims auto all
+  schedule rooms
   accTitle "Neighbourhood clinic — accessible floor plan"
-  accDescr "A single-storey clinic: a waiting room off the entrance, three consulting rooms along the north facade, a 1800 mm corridor, an accessible WC, a treatment room, a staff room and a store."
+  accDescr "A single-storey clinic: a waiting room off a street entrance, three consulting rooms and a treatment room along the north facade, an 1800 mm corridor, an accessible WC, a store and a staff room."
 
-  let W = 14000
-  let D = 9000
-  let SPINE = 3800     # consulting rooms take the north facade
-  let CORR  = 1800     # corridor width — a wheelchair and a person can pass
+  # The street is on the south, so the waiting room takes the sun and the
+  # consulting rooms get the even north light that suits close work.
+  site { street south }
 
-  wall id=shell     exterior  thickness 250 { (0,0) (W,0) (W,D) (0,D) close }
-  wall id=w_spine   partition thickness 100 { (0,SPINE) (W,SPINE) }
-  wall id=w_c1      partition thickness 100 { (5000,0) (5000,SPINE) }
-  wall id=w_c2      partition thickness 100 { (8000,0) (8000,SPINE) }
-  wall id=w_c3      partition thickness 100 { (11000,0) (11000,SPINE) }
-  wall id=w_service partition thickness 100 { (0,5600) (W,5600) }
-  wall id=w_s1      partition thickness 100 { (2400,5600) (2400,D) }
-  wall id=w_s2      partition thickness 100 { (7000,5600) (7000,D) }
-  wall id=w_s3      partition thickness 100 { (10400,5600) (10400,D) }
+  let BAY  = 3900   # one consulting room
+  let N    = 4000   # depth of the north rooms
+  let CORR = 1800   # corridor: two wheelchairs pass
+  let S    = 4200   # depth of the south rooms
 
-  # Labels are pinned (`label … at`), not left to the compiler's placer: it nudged
-  # them off the furniture and onto the partitions. Each consulting label sits in
-  # the band between the desk and the foot of the couch, 1400 in from the room's
-  # west wall — the only spot where the name clears both walls. "Accessible WC" is
-  # wider than its 2.2 m room at this scale and nothing can wrap it, so it is
-  # centred on the room, in the strip between the basin and the pan.
-  room id=r_wait     at (0,0)     size 5000x3800 label "Reception / Waiting" at (2550,2050) uses entry hall
-  room id=r_con1     at (5000,0)  size 3000x3800 label "Consulting 1" at (6400,1450) uses office
-  room id=r_con2     at (8000,0)  size 3000x3800 label "Consulting 2" at (9400,1450) uses office
-  room id=r_con3     at (11000,0) size 3000x3800 label "Consulting 3" at (12400,1450) uses office
-  room id=r_corridor at (0,SPINE) size 14000x1800 label "Corridor" uses circulation
-  room id=r_wc       at (0,5600)     size 2400x3400 label "Accessible WC" at (1200,7950) uses wc
-  room id=r_treat    at (2400,5600)  size 4600x3400 label "Treatment"     uses office
-  room id=r_staff    at (7000,5600)  size 3400x3400 label "Staff"         uses utility
-  room id=r_store    at (10400,5600) size 3600x3400 label "Store"         uses storage
+  room id=r_c1    at (0,0)       size BAY x N label "Consulting 1" at (1650,2750) uses office
+  room id=r_c2    at (BAY,0)     size BAY x N label "Consulting 2" at (5550,2750) uses office
+  room id=r_c3    at (2 * BAY,0) size BAY x N label "Consulting 3" at (9450,2750) uses office
+  room id=r_treat at (3 * BAY,0) size BAY x N label "Treatment" at (14050,3250) uses office
+  room id=r_corr  at (0,N)       size 4 * BAY x CORR label "Corridor" uses circulation
+  room id=r_wait  at (0,N + CORR) size 2 * BAY x S label "Reception / Waiting" uses entry
+  room id=r_wc    at (2 * BAY,N + CORR) size 2600x2200 label "Accessible WC" uses wc
+  room id=r_store at (2 * BAY,N + CORR + 2200) size 2600x2000 label "Store" uses storage
+  room id=r_staff at (2 * BAY + 2600,N + CORR) size 5200 x S label "Staff" uses utility
 
-  # Every leaf here is 900 mm or wider, and every one swings into the room it
-  # serves so nothing ever sweeps the corridor.
-  door    id=d_entry at (1200,0) width 1500 wall shell hinge left swing into r_wait
-  opening id=o_wait  on w_spine at 3600 width 1800
-  door    id=d_con1  on w_spine at 5800  width 1000 swing into r_con1
-  door    id=d_con2  on w_spine at 8800  width 1000 swing into r_con2
-  door    id=d_con3  on w_spine at 11800 width 1000 swing into r_con3
-  door    id=d_wc    on w_service at 1200  width 1000 swing into r_wc
-  door    id=d_treat on w_service at 4700  width 1000 swing into r_treat
-  door    id=d_staff on w_service at 7600  width 1000 swing into r_staff
-  door    id=d_store on w_service at 12200 width 1000 swing into r_store
+  # The walls are derived from the rooms. The waiting room has no wall to the corridor:
+  # reception sees everyone who comes and goes.
+  walls from rooms exterior 250 partition 100 { open between r_wait and r_corr }
 
-  window id=win_wait  at (0,1900)     width 2000 wall shell
-  window id=win_con1  at (6500,0)     width 1600 wall shell
-  window id=win_con2  at (9500,0)     width 1600 wall shell
-  window id=win_con3  at (12500,0)    width 1600 wall shell
-  window id=win_corr  at (14000,4700) width 1200 wall shell
-  window id=win_wc    at (0,7300)     width 600  wall shell
-  window id=win_treat at (4700,9000)  width 1600 wall shell
-  window id=win_staff at (8700,9000)  width 1400 wall shell
+  # An automatic sliding entrance and a sliding door on the WC: neither sweeps
+  # a wheelchair's path. Every hinged door swings into its own room, so none
+  # opens across the corridor, and each patient room's door sits in its
+  # corner, leaving the walls whole. The corridor ends in a fire exit.
 
-  # The accessible WC keeps its middle clear for a 1500 mm turning circle: the
-  # pan and the basin sit on the far wall, nothing on the transfer side.
-  furniture id=f_wc    wc    in r_wc anchor bottom-right flush size 400x700
-  furniture id=f_basin basin in r_wc anchor right         flush size 450x600
+  door sliding id=d_entry on r_wait.bottom at 2400 from start width 1500 slide right
+  door id=d_c1    between r_c1 and r_corr    at 650 from end   width 1000 hinge near end   swing into r_c1
+  door id=d_c2    between r_c2 and r_corr    at 650 from end   width 1000 hinge near end   swing into r_c2
+  door id=d_c3    between r_c3 and r_corr    at 650 from end   width 1000 hinge near end   swing into r_c3
+  door id=d_treat between r_treat and r_corr at 650 from start width 1000 hinge near start swing into r_treat
+  door sliding id=d_wc between r_wc and r_corr at 650 from start width 1000 slide right
+  door id=d_staff between r_staff and r_corr at 650 from start width 1000 hinge near start swing into r_staff
+  door id=d_exit on r_corr.right at center width 1000 swing outward
+  door id=d_store between r_store and r_staff at 1000 from start width 1000 hinge near end swing into r_store
 
-  furniture id=f_bench1 bench in r_wait anchor bottom-left flush inset 300 size 1600x600 label "Waiting"
-  furniture id=f_desk0  desk  in r_wait anchor top-right   flush inset 400 size 1600x800 label "Reception desk"
-  furniture id=f_desk1  desk  in r_con1 anchor top-left  flush inset 400 size 1400x700 label "Desk"
-  furniture id=f_desk2  desk  in r_con2 anchor top-left  flush inset 400 size 1400x700 label "Desk"
-  furniture id=f_desk3  desk  in r_con3 anchor top-left  flush inset 400 size 1400x700 label "Desk"
-  furniture id=f_bed1   bed   in r_con1 anchor bottom-right flush inset 300 size 800x1900 label "Couch"
-  furniture id=f_bed2   bed   in r_con2 anchor bottom-right flush inset 300 size 800x1900 label "Couch"
-  furniture id=f_bed3   bed   in r_con3 anchor bottom-right flush inset 300 size 800x1900 label "Couch"
-  furniture id=f_treat  bed   in r_treat anchor bottom-left flush inset 400 size 2000x900 label "Treatment couch"
-  furniture id=f_counter counter in r_staff anchor bottom flush size 2000x600
-  furniture id=f_stable  table   in r_staff anchor right  flush inset 400 size 1400x800 label "Staff table"
+  window on r_c1.top width 2000
+  window on r_c2.top width 2000
+  window on r_c3.top width 2000
+  window on r_treat.top width 2000
+  window on r_treat.right width 1600
+  window on r_corr.left width 1200
+  window on r_wait.left width 2400
+  window on r_wait.bottom at 5100 from start width 2400
+  window on r_staff.bottom width 2400
+  window on r_staff.right width 1600
 
-  title { project "Neighbourhood Clinic" drawn_by "ArchCanvas" }
+  # Consulting rooms: the desk under the window, the couch on the side wall,
+  # a hand-wash basin by the door, and a 1500 mm turning circle left clear.
+  furniture desk         in r_c1 anchor top-left flush inset 300 size 1400x700
+  furniture chair        at (1850,500)  size 450x450 rotate 90
+  furniture hospital_bed in r_c1 anchor top-right flush inset 300 size 700x1900
+  furniture basin        at (2000,3500) size 600x450 rotate 180
+
+  furniture desk         in r_c2 anchor top-left flush inset 300 size 1400x700
+  furniture chair        at (5750,500)  size 450x450 rotate 90
+  furniture hospital_bed in r_c2 anchor top-right flush inset 300 size 700x1900
+  furniture basin        at (5900,3500) size 600x450 rotate 180
+
+  furniture desk         in r_c3 anchor top-left flush inset 300 size 1400x700
+  furniture chair        at (9650,500)  size 450x450 rotate 90
+  furniture hospital_bed in r_c3 anchor top-right flush inset 300 size 700x1900
+  furniture basin        at (9800,3500) size 600x450 rotate 180
+
+  furniture hospital_bed in r_treat anchor top flush inset 500 size 900x2100
+  furniture counter      against r_treat.left offset 1025 size 1800x600 in r_treat
+  furniture basin        against r_treat.left offset 2225 in r_treat
+
+  # The accessible WC: the pan in the far corner, 500 mm off the side wall for
+  # a grab rail, the basin on that wall within reach of the seat, the transfer
+  # side and the middle clear.
+  furniture wc    against r_wc.bottom offset 2100 in r_wc
+  furniture basin against r_wc.right offset 900 in r_wc
+
+  # Reception faces the entrance; staff reach the desk from the corridor.
+  # Twelve seats in two groups, with room left beside them for wheelchairs.
+  furniture reception_desk id=f_reception at (6100,6400) size 700x1800 rotate 270
+  for i in 0..5 {
+    furniture chair at (175,6500 + i * 600) size 450x450 rotate 270
+  }
+  for i in 0..4 {
+    furniture chair at (3950 + i * 550,9375) size 450x450 rotate 180
+  }
+  furniture coffee_table at (1000,6900) size 600x1200
+  for i in 0..3 {
+    furniture chair at (1950,6650 + i * 550) size 450x450 rotate 90
+  }
+
+  # Staff room: a kitchenette under the east window, a table for four.
+  furniture fridge       against r_staff.right offset 700 in r_staff
+  furniture counter      against r_staff.right offset 1550 size 1000x600 in r_staff
+  furniture kitchen_sink against r_staff.right offset 2450 size 800x600 in r_staff
+  furniture counter      against r_staff.right offset 3300 size 900x600 in r_staff
+  furniture table id=f_staff_table at (12000,7700) size 1200x800
+  furniture chair at (12150,7150) size 450x450
+  furniture chair at (12600,7150) size 450x450
+  furniture chair at (12150,8550) size 450x450 rotate 180
+  furniture chair at (12600,8550) size 450x450 rotate 180
+  furniture locker against r_staff.top offset 2800 size 1200x500 in r_staff
+
+  furniture shelf in r_store anchor left flush size 400x1800
+  furniture shelf in r_store anchor top flush size 1400x400
+
+  title { project "Neighbourhood Clinic" }
 }

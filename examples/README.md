@@ -1,11 +1,12 @@
 # Examples
 
-Ten plans ArchCanvas designed, published whole: the **source** and the **compiled sheet**.
+Ten sample plans, published whole: the **source** and the **compiled sheet**.
 
-These are not screenshots of a demo. Each `plan.arch` is the real
-[ArchLang](https://github.com/ChanMeng666/archlang) program the plan is written in, and each
-`plan.svg` is what the compiler drew from that exact file. If you recompile one, you get the drawing
-back — that's what "deterministic" buys you.
+Each one answers a short brief, the kind you would type into ArchCanvas. They were written by hand in
+[ArchLang](https://github.com/ChanMeng666/archlang), the language ArchCanvas writes its plans in, and
+run through the same checks as every design ArchCanvas draws. Each `plan.arch` is the real program,
+and each `plan.svg` is what the compiler drew from that exact file. If you recompile one, you get the
+drawing back — that's what "deterministic" buys you.
 
 ## Recompile any of them
 
@@ -37,54 +38,67 @@ a wall.
 ## The plans
 
 ### [Three-bed Family House](family-house/)
-A house that reads its site: the road is south and the garden north, so every room people sit or
-sleep in takes the garden facade and the service band faces the street. Nine rooms.
+A single-storey house that reads its site: the road is south and the garden north, which south of
+the equator is also the sun, so the living room and all three bedrooms take the garden facade and the
+kitchen, entry, laundry and bathrooms face the street. Bifold doors fold the living room open onto a
+deck, and the main bedroom has its own robe and ensuite.
 <br/><img src="./family-house/plan.svg" alt="Compiled floor plan of the three-bed family house" width="440" />
 
 ### [Two-storey Townhouse](two-storey-townhouse/)
-One building, two `level` blocks, two sheets. The stair shaft is declared on both storeys with the
-same id, so the storeys agree about where it is.
+An end-of-terrace house on two `level` blocks and two sheets. The party wall has no windows, so every
+room people live or sleep in takes its light from the free flank; the hall and the stair run along
+the party wall on both floors, and the stair is declared on both storeys with the same id, so the
+storeys agree about where it is.
 <br/><img src="./two-storey-townhouse/plan.L0.svg" alt="Compiled ground-floor plan of the two-storey townhouse" width="440" />
 
 ### [Courtyard Apartment](courtyard-apartment/)
-Built off structural datum lines every dimension is read from, with the day and night halves declared
-as zones — grouping only, no geometry of their own.
+A ground-floor flat wrapped round a private court. A glazed gallery along the court serves every
+room, the living room and the bedroom face each other across it through glass sliders, and a low
+garden wall closes the court's fourth side.
 <br/><img src="./courtyard-apartment/plan.svg" alt="Compiled floor plan of the courtyard apartment" width="440" />
 
 ### [Bay Bungalow](bay-bungalow/)
-Two shapes a rectangle cannot express: a curved bay bulging off the living room, dimensioned with its
-own radius leader, and a round snug whose area is the exact circle rather than a tessellation.
+An L-shaped bungalow with two curves in one outer wall: a bay on the living room's gable, dimensioned
+with its own radius leader, and a round snug at the end of the hall. The windows on the curves are
+placed by their run along the wall, and the front door sits sheltered in the crook of the L.
 <br/><img src="./bay-bungalow/plan.svg" alt="Compiled floor plan of the L-shaped bay bungalow" width="440" />
 
 ### [Studio Loft](studio-loft/)
-A single volume with the kitchen run backed onto the north wall, sized from the fixture catalogue
-rather than by eye.
+A corner loft: one big room, authored as a single polygon, wraps round the bathroom, the entrance
+hall and a sleeping alcove that closes with a wide sliding screen. The kitchen runs along the north
+wall, the table sits at the west window and the sofa faces the balcony glass.
 <br/><img src="./studio-loft/plan.svg" alt="Compiled floor plan of the studio loft" width="440" />
 
 ### [Garden Office](garden-office/)
-The small one, and the best place to start reading. Forty-odd lines: a studio, a meeting room, a
-store and a WC.
+The small one, and the best place to start reading. A bright studio with two desks under the long
+window, a meeting and tea nook in the back corner, a WC and a store along the boundary, and a
+sliding glass wall onto the deck.
 <br/><img src="./garden-office/plan.svg" alt="Compiled floor plan of the garden office" width="440" />
 
 ### [Compact Bedsit](compact-bedsit/)
-Three door kinds, each where a small flat actually needs one: a hinged front door, a sliding wardrobe
-front that eats no floor, and a pocket door whose panel runs into the solid wall past its jamb.
+A studio flat of about 35 m² where no door swings across the living space: the shower room has a
+pocket door that slides into the wall, the wardrobe is a run of sliding doors, and the front door is
+the one hinged leaf. Hall, kitchen and main room share one open floor.
 <br/><img src="./compact-bedsit/plan.svg" alt="Compiled floor plan of the compact bedsit" width="440" />
 
 ### [Corner Cafe](corner-cafe/)
-The site cuts the corner, so the dining room is authored as a polygon and its area is the exact
-figure, not a bounding box. The entrance sits on the cut corner and opens outward, as a shopfront
-door must.
+A forty-cover cafe on a corner plot. The plot line cuts the corner off, so the dining room is a
+polygon and its area is the exact figure; the cut becomes the entrance, a pair of doors facing both
+streets, with the serving counter in view from the threshold. The customer WC has its own lobby, and
+deliveries come in from the lane.
 <br/><img src="./corner-cafe/plan.svg" alt="Compiled floor plan of the corner cafe" width="440" />
 
 ### [Gallery Wing](gallery-wing/)
-Both long facades bow outward as true circular arcs — the faces draw as arcs, openings walk the real
-run length, and each one gets a radius leader.
+Three exhibition rooms in a row, linked by a concourse and opening into each other so a visit is a
+loop. Both long facades bow outward on one shallow radius, so the wing reads as a single lens-shaped
+volume; the front door sits on the crown of the south bow, on the axis of the middle gallery.
 <br/><img src="./gallery-wing/plan.svg" alt="Compiled floor plan of the gallery wing" width="440" />
 
 ### [Accessible Clinic](accessible-clinic/)
-Every leaf 900 mm or wider, every one swinging into the room it serves so nothing sweeps the
-corridor, and an accessible WC that keeps its middle clear for a 1500 mm turning circle.
+A one-level clinic planned so a wheelchair user reaches every room without help: no door under
+1000 mm wide, an 1800 mm corridor, a sliding entrance and a sliding door on the accessible WC, every
+hinged door swinging into its own room, and a 1500 mm turning circle kept clear in every room a
+patient uses.
 <br/><img src="./accessible-clinic/plan.svg" alt="Compiled floor plan of the accessible clinic" width="440" />
 
 ---
@@ -96,6 +110,6 @@ The `.arch` sources and the compiled `.svg` sheets are shared under **CC BY 4.0*
 
 ## Adding one
 
-Designed something with ArchCanvas that would teach other people something? A PR adding
+Designed something with ArchCanvas, or written a plan in ArchLang, that would teach other people something? A PR adding
 `examples/<slug>/plan.arch` and its compiled `plan.svg` is welcome — see
 [CONTRIBUTING.md](../CONTRIBUTING.md).

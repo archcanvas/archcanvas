@@ -3,77 +3,142 @@ plan "Bay Bungalow" {
   grid 50
   paper A3 landscape
   north up
-  dims auto overall
+  schedule rooms
+  legend
 
-  # An L-shaped bungalow with two shapes a rectangle cannot express: a curved
-  # bay bulging off the living room's north facade (a true arc, dimensioned with
-  # its own radius leader), and a round snug at the end of the leg whose area is
-  # the exact circle, not a tessellation.
-  wall id=shell exterior thickness 250 {
-    (0,0) (2400,0) arc (5400,0) radius 1900 cw (12400,0)
-    (12400,6800) (7200,6800) (7200,12000) (0,12000) close
+  # The road is to the south, and south is also the sun. The living room
+  # projects towards the road as the leg of the L, with a curved bay on its
+  # gable; the bedrooms line the south side of the main range behind a
+  # front garden, and the kitchen, bath, utility and study take the back.
+  site { street south hemisphere north }
+
+  # ---- shell ---------------------------------------------------------------
+  # Two curves in one ring: the round snug that ends the hall to the east
+  # (two arcs of 1750 radius, 2800 deep) and the bay on the living room's
+  # south gable (1700 radius over a 3000 chord, 900 deep).
+  wall id=shell exterior thickness 300 {
+    (0,0) (13200,0) (13200,1800) arc (16000,3200) radius 1750 cw arc (13200,4600) radius 1750 cw
+    (13200,7400) (5200,7400) (5200,10800) (4100,10800) arc (1100,10800) radius 1700 cw
+    (0,10800) close
   }
-  wall id=w_living partition thickness 100 { (5800,0) (5800,6800) }
-  wall id=w_b1     partition thickness 100 { (9400,0) (9400,3800) }
-  wall id=w_hall_n partition thickness 100 { (5800,3800) (12400,3800) }
-  wall id=w_hall_s partition thickness 100 { (5800,5000) (12400,5000) }
-  wall id=w_bath   partition thickness 100 { (9000,5000) (9000,6800) }
-  wall id=w_leg    partition thickness 100 { (0,6800) (7200,6800) }
-  wall id=w_dining partition thickness 100 { (5000,6800) (5000,9600) }
-  wall id=w_snug   partition thickness 100 { (0,9600) (7200,9600) }
-  wall id=w_entry  partition thickness 100 { (3400,9600) (3400,12000) }
+  wall id=w_leg    partition thickness 100 { (5200,0) (5200,7400) }
+  wall id=w_kitliv partition thickness 100 { (0,5600) (5200,5600) }
+  wall id=w_hall_n partition thickness 100 { (5200,2600) (13200,2600) }
+  wall id=w_hall_s partition thickness 100 { (5200,3800) (13200,3800) }
+  wall id=w_util   partition thickness 100 { (7200,0) (7200,2600) }
+  wall id=w_bath   partition thickness 100 { (10000,0) (10000,2600) }
+  wall id=w_entry  partition thickness 100 { (7200,3800) (7200,7400) }
+  wall id=w_beds   partition thickness 100 { (10000,3800) (10000,7400) }
+  wall id=w_snug   partition thickness 100 { (13200,1800) (13200,4600) }
 
-  # Two labels are pinned (`label … at`): the placer pushed "Dining" against its
-  # west wall, and on the issued sheet "Bedroom 2" against the east one.
-  room id=r_living  at (0,0)       size 5800x6800 label "Living"    uses living
-  room id=r_bed1    at (5800,0)    size 3600x3800 label "Bedroom 1" uses bedroom
-  room id=r_bed2    at (9400,0)    size 3000x3800 label "Bedroom 2" at (10900,3050) uses bedroom
-  room id=r_hall    at (5800,3800) size 6600x1200 label "Hall"      uses hall circulation
-  room id=r_bath    at (5800,5000) size 3200x1800 label "Bath"      uses bath
-  room id=r_util    at (9000,5000) size 3400x1800 label "Laundry"   uses utility
-  room id=r_kitchen at (0,6800)    size 5000x2800 label "Kitchen"   uses kitchen
-  room id=r_dining  at (5000,6800) size 2200x2800 label "Dining" at (6100,7100) uses dining
-  room id=r_entry   at (0,9600)    size 3400x2400 label "Entry"     uses entry
-  room id=r_snug    circle at (5900,10800) radius 1200 label "Snug"
+  # ---- rooms ---------------------------------------------------------------
+  # The leg: a family kitchen opening to the garden, the living room in front.
+  room id=r_kitchen at (0,0) size 5200x5600 label "Kitchen" uses kitchen
+  room id=r_living polygon (0,5600) (5200,5600) (5200,10800) (4100,10800) arc (1100,10800) radius 1700 cw (0,10800) label "Living" uses living
+  # The main range: service rooms to the back, a hall, bedrooms to the sun.
+  room id=r_util   at (5200,0)    size 2000x2600 label "Utility" uses utility
+  room id=r_bath   at (7200,0)    size 2800x2600 label "Bath" uses bath
+  room id=r_study  at (10000,0)   size 3200x2600 label "Study" uses office
+  room id=r_hall   at (5200,2600) size 8000x1200 label "Hall"    uses hall circulation
+  room id=r_entry  at (5200,3800) size 2000x3600 label "Entry"   uses entry
+  room id=r_bed2   at (7200,3800) size 2800x3600 label "Bedroom 2" uses bedroom
+  room id=r_bed1   at (10000,3800) size 3200x3600 label "Bedroom 1" uses bedroom
+  room id=r_snug polygon (13200,1800) (13200,4600) arc (16000,3200) radius 1750 ccw arc (13200,1800) radius 1750 ccw label "Snug" at (14050,3550) uses living
 
-  door    id=d_front  on shell    at 35380 width 1000 hinge left swing into r_entry
-  door    id=d_kitchen on w_snug  at 1700  width 900 swing into r_kitchen
-  opening id=o_snug   on w_snug   at 5900  width 1100
-  opening id=o_dining on w_dining at 1400  width 1200
-  opening id=o_living on w_leg    at 2000  width 1400
-  door    id=d_hall   on w_living at 4400  width 900 swing into r_hall
-  door    id=d_bed1   on w_hall_n at 2000  width 800 swing into r_bed1
-  door    id=d_bed2   on w_hall_n at 5000  width 800 swing into r_bed2
-  door    id=d_bath   on w_hall_s at 1400  width 800 swing into r_bath
-  door    id=d_util   on w_hall_s at 4600  width 800 swing into r_util
+  # ---- doors ---------------------------------------------------------------
+  # The front door sits in the crook of the L, sheltered on two sides.
+  door id=d_front at (6200,7400) width 1000 wall shell swing into r_entry
+  opening id=o_entry on w_hall_s at 1000 width 1200
+  door id=d_living double on w_leg at 6450 width 1400 swing into r_living
+  opening id=o_kitchen on w_leg at 3200 width 900
+  opening id=o_kitliv on w_kitliv at 2600 width 2000
+  door id=d_util  on w_hall_n at 900 width 800 hinge near end swing into r_util
+  door id=d_bath  on w_hall_n at 4000 width 800 hinge near end swing into r_bath
+  door id=d_study on w_hall_n at 6900 width 800 hinge near end swing into r_study
+  door id=d_bed2  on w_hall_s at 4200 width 800 swing into r_bed2
+  door id=d_bed1  on w_hall_s at 6000 width 800 hinge near start swing into r_bed1
+  # The hall ends in the snug: no door, just a cased opening.
+  opening id=o_snug on w_snug at 1400 width 900
+  door id=d_back at (6450,0) width 800 wall shell hinge right swing into r_util
+  door id=d_garden glazed_sliding at (3600,0) width 2400 wall shell
 
-  # A window on the curve: `on <wall> at <pos>` walks the RUN, and an arc
-  # contributes its true length, so the opening lands on the bay.
-  window id=win_bay   on shell at 4000 width 1600
-  window id=win_livw  at (0,3000)     width 1800 wall shell
-  window id=win_bed1  at (7800,0)     width 1600 wall shell
-  window id=win_bed2  at (10800,0)    width 1400 wall shell
-  window id=win_b2e   at (12400,2000) width 900  wall shell
-  window id=win_bath  at (8000,6800)  width 600  wall shell
-  window id=win_util  at (10400,6800) width 600  wall shell
-  window id=win_kit   at (0,9100)     width 1200 wall shell
-  window id=win_din   at (7200,8200)  width 1400 wall shell
-  window id=win_entry at (0,10800)    width 900  wall shell
+  # ---- windows -------------------------------------------------------------
+  # Windows on the curves are placed by run length along the shell.
+  window id=win_bay   on shell at 39887 width 3000
+  window id=win_snug_e on shell at 18875 width 1400
+  window id=win_snug_s on shell at 20800 width 1400
+  window id=win_liv_w at (0,6600)     width 1200 wall shell
+  window id=win_kit_w at (0,2000)     width 1200 wall shell
+  window id=win_kit_n at (1500,0)     width 1000 wall shell
+  window id=win_bath  at (8600,0)     width 800  wall shell
+  window id=win_study at (11600,0)    width 1400 wall shell
+  window id=win_bed2  at (8600,7400)  width 1400 wall shell
+  window id=win_bed1  at (11600,7400) width 1600 wall shell
 
-  furniture id=f_sofa  sofa  in r_living anchor left  flush inset 400 size 2200x900
-  furniture id=f_ltable table in r_living anchor bottom-right flush inset 500 size 1200x700
-  furniture id=f_bed1  bed   in r_bed1 anchor top-left flush inset 300 size 1600x2100 label "Double"
-  furniture id=f_ward1 wardrobe in r_bed1 anchor right flush size 600x1600
-  furniture id=f_bed2  bed   in r_bed2 anchor top-left flush inset 300 size 1200x2000 label "Single"
-  furniture id=f_tub   bathtub in r_bath anchor bottom flush size 1700x750
-  furniture id=f_basin basin   in r_bath anchor left   flush size 450x600
-  furniture id=f_wc    wc      in r_bath anchor right  flush size 700x400
-  furniture id=f_wash  counter in r_util anchor bottom flush size 1600x600
-  furniture id=f_sink  kitchen_sink against wall shell segment 7 offset 2900 in r_kitchen
-  furniture id=f_stove stove        against wall shell segment 7 offset 3700 in r_kitchen
-  furniture id=f_fridge fridge      against wall shell segment 7 offset 4500 in r_kitchen
-  furniture id=f_dtable table in r_dining centered size 1200x1600 label "Dining"
-  furniture id=f_ssofa sofa  at (5200,10300) size 1400x800 in r_snug
+  # ---- kitchen: a galley run on the west wall, an island, a table by the
+  # garden doors ------------------------------------------------------------
+  furniture fridge       against wall shell segment 10 offset 10250 size 700x650 in r_kitchen
+  furniture counter      against wall shell segment 10 offset 9500 size 800x600 in r_kitchen
+  furniture kitchen_sink against wall shell segment 10 offset 8650 size 900x600 in r_kitchen
+  furniture counter      against wall shell segment 10 offset 7900 size 600x600 in r_kitchen
+  furniture stove        against wall shell segment 10 offset 7300 size 600x600 in r_kitchen
+  furniture counter      against wall shell segment 10 offset 6700 size 600x600 in r_kitchen
+  furniture island at (1850,1700) size 900x1800 in r_kitchen
+  furniture id=t_dining table at (3100,1600) size 1600x900 in r_kitchen
+  furniture chair at (3250,1100) size 450x450 facing t_dining in r_kitchen
+  furniture chair at (4050,1100) size 450x450 facing t_dining in r_kitchen
+  furniture chair at (3250,2550) size 450x450 facing t_dining in r_kitchen
+  furniture chair at (4050,2550) size 450x450 facing t_dining in r_kitchen
 
-  title { project "Bay Bungalow" drawn_by "ArchCanvas" }
+  # ---- living: the sofa and fire face each other, chairs sit in the bay ------
+  furniture fireplace against wall shell segment 10 offset 2600 size 1400x500 in r_living
+  furniture id=t_coffee coffee_table at (1800,7900) size 700x1100 in r_living
+  furniture sofa at (3300,7350) size 900x2200 facing t_coffee in r_living
+  furniture armchair at (1250,9900) size 800x800 rotate 180 in r_living
+  furniture armchair at (3150,9900) size 800x800 rotate 180 in r_living
+
+  # ---- utility, bath, study --------------------------------------------------
+  furniture washer against r_util.left offset 1000 size 600x600 in r_util
+  furniture dryer  against r_util.left offset 1650 size 600x600 in r_util
+  furniture bathtub in r_bath anchor top-left flush size 1700x700
+  furniture wc     against r_bath.left offset 1300 size 400x700 in r_bath
+  furniture basin  against r_bath.right offset 1450 size 600x450 in r_bath
+  furniture id=t_desk desk against r_study.top offset 1100 size 1600x700 in r_study
+  furniture office_chair at (10850,1000) size 500x500 facing t_desk in r_study
+  furniture bookshelf against r_study.right offset 1000 size 1400x350 in r_study
+
+  # ---- entry and bedrooms ------------------------------------------------------
+  furniture wardrobe against r_entry.right offset 1300 size 1200x600 in r_entry
+  furniture bed in r_bed2 anchor left flush size 2000x1400 label "Double"
+  furniture wardrobe against r_bed2.top offset 700 size 1200x600 in r_bed2
+  furniture bed in r_bed1 anchor right flush size 2000x1600 label "Double"
+  furniture nightstand at (12600,4350) size 450x400 in r_bed1
+  furniture nightstand at (12600,6450) size 450x400 in r_bed1
+  furniture wardrobe against r_bed1.left offset 1700 size 1600x600 in r_bed1
+
+  # ---- snug: two chairs and a lamp in the round --------------------------------
+  furniture armchair at (13500,1950) size 800x800 rotate 180 in r_snug
+  furniture side_table at (14950,3100) size 450x450 in r_snug
+
+  # ---- the garden side ----------------------------------------------------------
+  outdoor id=g_patio patio at (1000,-2700) size 5000x2550 label "Terrace"
+  # A paved porch in the crook of the L, in front of the door.
+  outdoor id=g_porch paving at (5350,7550) size 1700x1200 label "Porch"
+
+  # ---- dimensions: the street and west sides, clear of the terrace -------------
+  # The leg and its bay, then the main range, on one line below the bay.
+  dim (1100,10950)->(-150,10950) offset -1350
+  dim (4100,10950)->(1100,10950) offset -1350
+  dim (5350,10950)->(4100,10950) offset -1350
+  dim (7200,7550)->(5350,7550) offset -4750
+  dim (10000,7550)->(7200,7550) offset -4750
+  dim (13350,7550)->(10000,7550) offset -4750
+  dim (13350,10950)->(-150,10950) offset -2050
+  dim (-150,5600)->(-150,-150) offset -900
+  dim (-150,10950)->(-150,5600) offset -900
+  dim (-150,10950)->(-150,-150) offset -1700
+  dim radius shell segment 8
+  dim radius shell segment 2
+
+  title { project "Bay Bungalow" }
 }
