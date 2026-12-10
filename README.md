@@ -25,6 +25,8 @@ Describe your home in plain English. Get a dimensioned floor plan back, with a w
 
 ## Try it
 
+[Watch someone draw a home and move one wall](https://youtu.be/_At6moURvmg) in the six-minute beginner tutorial. Pause at any step to try it with your own plan.
+
 Open the studio at **[archcanvas.uk](https://archcanvas.uk)** and type a brief. A sentence is enough to start:
 
 > *Three bedrooms, open kitchen-living, north-facing, roughly 110 m².*
